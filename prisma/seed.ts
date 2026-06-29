@@ -1,0 +1,317 @@
+import { PrismaClient } from '@prisma/client';
+import bcrypt from 'bcryptjs';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log('🌱 Seeding database...');
+
+  const password = await bcrypt.hash('password123', 12);
+
+  const mario = await prisma.user.upsert({
+    where: { email: 'mario@example.com' },
+    update: {},
+    create: {
+      name: 'Mario Rossi',
+      email: 'mario@example.com',
+      password,
+      location: 'Milano, IT',
+      bio: 'Appassionato di tecnologia e sport. Noleggio attrezzatura di alta qualità.',
+      rating: 4.9,
+      reviewCount: 47,
+      memberSince: '2023-03',
+      verified: true,
+      responseRate: 98,
+      responseTime: '< 1 ora',
+    },
+  });
+
+  const giulia = await prisma.user.upsert({
+    where: { email: 'giulia@example.com' },
+    update: {},
+    create: {
+      name: 'Giulia Bianchi',
+      email: 'giulia@example.com',
+      password,
+      location: 'Roma, IT',
+      bio: 'Fotografa professionista. Noleggio attrezzatura fotografica professionale.',
+      rating: 4.8,
+      reviewCount: 23,
+      memberSince: '2023-06',
+      verified: true,
+      responseRate: 95,
+      responseTime: '< 2 ore',
+    },
+  });
+
+  const luca = await prisma.user.upsert({
+    where: { email: 'luca@example.com' },
+    update: {},
+    create: {
+      name: 'Luca Verdi',
+      email: 'luca@example.com',
+      password,
+      location: 'Torino, IT',
+      bio: 'Appassionato di outdoor e avventura.',
+      rating: 4.7,
+      reviewCount: 15,
+      memberSince: '2024-01',
+      verified: false,
+      responseRate: 90,
+      responseTime: '< 4 ore',
+    },
+  });
+
+  const itemsData = [
+    {
+      title: 'Canon EOS R5 + Obiettivo 50mm f/1.4',
+      description: 'Fotocamera mirrorless professionale Canon EOS R5 con obiettivo 50mm f/1.4. Perfetta per portrait e eventi.',
+      category: 'photography',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1516035069371-29a1b244cc32?w=800']),
+      pricePerDay: 45,
+      deposit: 500,
+      location: 'Roma, IT',
+      available: true,
+      rating: 4.9,
+      reviewCount: 41,
+      ownerId: giulia.id,
+      tags: JSON.stringify(['canon', 'mirrorless', 'professionale', 'full-frame']),
+      condition: 'Eccellente',
+      minDays: 1,
+      maxDays: 14,
+    },
+    {
+      title: 'DJI Mavic 3 Pro Drone',
+      description: 'Drone professionale DJI Mavic 3 Pro con telecamera Hasselblad. Autonomia 43 minuti, range 15 km.',
+      category: 'photography',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1508614999368-9260051292e5?w=800']),
+      pricePerDay: 60,
+      deposit: 800,
+      location: 'Milano, IT',
+      available: true,
+      rating: 4.8,
+      reviewCount: 28,
+      ownerId: mario.id,
+      tags: JSON.stringify(['drone', 'dji', 'professionale', '4k']),
+      condition: 'Eccellente',
+      minDays: 1,
+      maxDays: 7,
+    },
+    {
+      title: 'Bici da Montagna Full Suspension Scott Spark',
+      description: 'MTB full suspension Scott Spark 940. Telaio in carbonio, forcella Fox 34, freni Shimano XT.',
+      category: 'sports',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=800']),
+      pricePerDay: 35,
+      deposit: 300,
+      location: 'Torino, IT',
+      available: true,
+      rating: 4.7,
+      reviewCount: 19,
+      ownerId: luca.id,
+      tags: JSON.stringify(['mtb', 'bici', 'mountain bike', 'scott']),
+      condition: 'Ottimo',
+      minDays: 1,
+      maxDays: 14,
+    },
+    {
+      title: 'MacBook Pro 16" M3 Max',
+      description: 'MacBook Pro 16 pollici con chip M3 Max, 48 GB RAM, 1 TB SSD. Ideale per video editing e sviluppo.',
+      category: 'electronics',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1541807084-5c52b6b3adef?w=800']),
+      pricePerDay: 25,
+      deposit: 400,
+      location: 'Milano, IT',
+      available: true,
+      rating: 4.9,
+      reviewCount: 33,
+      ownerId: mario.id,
+      tags: JSON.stringify(['apple', 'macbook', 'laptop', 'm3']),
+      condition: 'Eccellente',
+      minDays: 2,
+      maxDays: 30,
+    },
+    {
+      title: 'Trapano Avvitatore Bosch GSR 18V-EC',
+      description: 'Trapano avvitatore professionale Bosch GSR 18V-EC. Include set completo di punte e bit.',
+      category: 'tools',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1504148455328-c376907d081c?w=800']),
+      pricePerDay: 8,
+      deposit: 50,
+      location: 'Roma, IT',
+      available: true,
+      rating: 4.6,
+      reviewCount: 12,
+      ownerId: giulia.id,
+      tags: JSON.stringify(['bosch', 'trapano', 'elettroutensile', 'fai da te']),
+      condition: 'Buono',
+      minDays: 1,
+      maxDays: 7,
+    },
+    {
+      title: 'Chitarra Gibson Les Paul Standard',
+      description: 'Gibson Les Paul Standard 2020, sunburst. Suono incredibile, perfetta per blues e rock.',
+      category: 'music',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1510915361894-db8b60106cb1?w=800']),
+      pricePerDay: 20,
+      deposit: 200,
+      location: 'Torino, IT',
+      available: true,
+      rating: 4.8,
+      reviewCount: 9,
+      ownerId: luca.id,
+      tags: JSON.stringify(['gibson', 'chitarra', 'elettrica', 'les paul']),
+      condition: 'Ottimo',
+      minDays: 1,
+      maxDays: 30,
+    },
+    {
+      title: 'Tenda da Trekking 4 Posti Coleman',
+      description: 'Tenda 4 stagioni Coleman per 4 persone. Resistente al vento e alla pioggia. Include sacchetto trasporto.',
+      category: 'travel',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800']),
+      pricePerDay: 15,
+      deposit: 80,
+      location: 'Milano, IT',
+      available: true,
+      rating: 4.5,
+      reviewCount: 22,
+      ownerId: mario.id,
+      tags: JSON.stringify(['tenda', 'camping', 'outdoor', 'trek']),
+      condition: 'Buono',
+      minDays: 2,
+      maxDays: 14,
+    },
+    {
+      title: 'Proiettore 4K Sony VPL-XW5000ES',
+      description: 'Proiettore 4K Sony per eventi e presentazioni. 2000 lumen, contrasto nativo 50000:1.',
+      category: 'events',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=800']),
+      pricePerDay: 55,
+      deposit: 600,
+      location: 'Roma, IT',
+      available: true,
+      rating: 4.9,
+      reviewCount: 16,
+      ownerId: giulia.id,
+      tags: JSON.stringify(['proiettore', 'sony', '4k', 'eventi', 'presentazioni']),
+      condition: 'Eccellente',
+      minDays: 1,
+      maxDays: 7,
+    },
+    {
+      title: 'Kayak Gonfiabile Intex 2 Posti',
+      description: 'Kayak gonfiabile Intex per 2 persone. Include pagaie, sedili, pompa. Perfetto per laghi e fiumi.',
+      category: 'sports',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1544551763-46a013bb70d5?w=800']),
+      pricePerDay: 20,
+      deposit: 100,
+      location: 'Torino, IT',
+      available: true,
+      rating: 4.4,
+      reviewCount: 11,
+      ownerId: luca.id,
+      tags: JSON.stringify(['kayak', 'gonfiabile', 'acqua', 'outdoor']),
+      condition: 'Ottimo',
+      minDays: 1,
+      maxDays: 7,
+    },
+    {
+      title: 'Rasaerba a Batteria Ego Power+ 56V',
+      description: 'Rasaerba a batteria Ego Power+ 56V. Larghezza taglio 56 cm, autonomia 60 minuti. Include caricatore.',
+      category: 'garden',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1416879595882-3373a0480b5b?w=800']),
+      pricePerDay: 18,
+      deposit: 80,
+      location: 'Milano, IT',
+      available: true,
+      rating: 4.6,
+      reviewCount: 8,
+      ownerId: mario.id,
+      tags: JSON.stringify(['rasaerba', 'giardino', 'ego', 'elettrico']),
+      condition: 'Ottimo',
+      minDays: 1,
+      maxDays: 3,
+    },
+    {
+      title: 'Sony A7 IV + 85mm f/1.8',
+      description: 'Sony Alpha 7 IV full-frame con obiettivo 85mm f/1.8 G. Autofocus AI, video 4K 60fps.',
+      category: 'photography',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1606983340126-99ab4feaa64a?w=800']),
+      pricePerDay: 40,
+      deposit: 450,
+      location: 'Milano, IT',
+      available: true,
+      rating: 4.7,
+      reviewCount: 14,
+      ownerId: mario.id,
+      tags: JSON.stringify(['sony', 'mirrorless', 'full-frame', 'video']),
+      condition: 'Eccellente',
+      minDays: 1,
+      maxDays: 14,
+    },
+    {
+      title: 'Tavola da Surf Longboard 9\'6"',
+      description: 'Longboard 9\'6" ideale per principianti e intermediate. Inclusa pinna e leash.',
+      category: 'sports',
+      images: JSON.stringify(['https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=800']),
+      pricePerDay: 25,
+      deposit: 150,
+      location: 'Roma, IT',
+      available: true,
+      rating: 4.5,
+      reviewCount: 7,
+      ownerId: giulia.id,
+      tags: JSON.stringify(['surf', 'longboard', 'mare', 'sport acquatici']),
+      condition: 'Buono',
+      minDays: 1,
+      maxDays: 7,
+    },
+  ];
+
+  for (const item of itemsData) {
+    await prisma.item.create({ data: item });
+  }
+
+  await prisma.review.createMany({
+    data: [
+      {
+        authorId: mario.id,
+        targetId: giulia.id,
+        rating: 5,
+        comment: 'Ottima esperienza! Giulia è stata molto disponibile e la fotocamera era perfetta.',
+      },
+      {
+        authorId: luca.id,
+        targetId: mario.id,
+        rating: 5,
+        comment: 'Mario è super affidabile. Il MacBook era come nuovo. Consigliatissimo!',
+      },
+      {
+        authorId: giulia.id,
+        targetId: luca.id,
+        rating: 4,
+        comment: 'La bici è in ottimo stato. Luca molto gentile e preciso. Tornerò sicuramente.',
+      },
+      {
+        authorId: luca.id,
+        targetId: giulia.id,
+        rating: 5,
+        comment: 'Giulia risponde subito e gli oggetti sono esattamente come descritti. Top!',
+      },
+    ],
+  });
+
+  console.log('\n✅ Database seeded successfully!');
+  console.log('\n📧 Test accounts (password: password123):');
+  console.log('   mario@example.com');
+  console.log('   giulia@example.com');
+  console.log('   luca@example.com\n');
+}
+
+main()
+  .catch((e) => {
+    console.error(e);
+    process.exit(1);
+  })
+  .finally(() => prisma.$disconnect());

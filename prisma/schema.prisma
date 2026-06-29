@@ -1,0 +1,119 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  password     String
+  avatar       String?
+  location     String   @default("")
+  bio          String   @default("")
+  rating       Float    @default(0)
+  reviewCount  Int      @default(0)
+  memberSince  String
+  verified     Boolean  @default(false)
+  responseRate Int      @default(100)
+  responseTime String   @default("< 24 ore")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  items            Item[]
+  borrowRequests   BorrowRequest[]           @relation("Borrower")
+  reviewsGiven     Review[]                  @relation("Author")
+  reviewsReceived  Review[]                  @relation("Target")
+  participations   ConversationParticipant[]
+  sentMessages     Message[]
+}
+
+model Item {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    String
+  images      String   @default("[]")
+  pricePerDay Float
+  deposit     Float    @default(0)
+  location    String
+  available   Boolean  @default(true)
+  rating      Float    @default(0)
+  reviewCount Int      @default(0)
+  ownerId     String
+  owner       User     @relation(fields: [ownerId], references: [id])
+  tags        String   @default("[]")
+  condition   String   @default("Buono")
+  minDays     Int      @default(1)
+  maxDays     Int      @default(30)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  requests      BorrowRequest[]
+  conversations Conversation[]
+}
+
+model BorrowRequest {
+  id         String   @id @default(cuid())
+  itemId     String
+  item       Item     @relation(fields: [itemId], references: [id])
+  borrowerId String
+  borrower   User     @relation("Borrower", fields: [borrowerId], references: [id])
+  startDate  String
+  endDate    String
+  status     String   @default("pending")
+  totalPrice Float
+  message    String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  authorId  String
+  author    User     @relation("Author", fields: [authorId], references: [id])
+  targetId  String
+  target    User     @relation("Target", fields: [targetId], references: [id])
+  rating    Float
+  comment   String
+  createdAt DateTime @default(now())
+}
+
+model Conversation {
+  id            String   @id @default(cuid())
+  itemId        String
+  item          Item     @relation(fields: [itemId], references: [id])
+  lastMessage   String   @default("")
+  lastMessageAt DateTime @default(now())
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  participants ConversationParticipant[]
+  messages     Message[]
+}
+
+model ConversationParticipant {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  userId         String
+  user           User         @relation(fields: [userId], references: [id])
+  unreadCount    Int          @default(0)
+
+  @@unique([conversationId, userId])
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id])
+  senderId       String
+  sender         User         @relation(fields: [senderId], references: [id])
+  text           String
+  read           Boolean      @default(false)
+  createdAt      DateTime     @default(now())
+}
